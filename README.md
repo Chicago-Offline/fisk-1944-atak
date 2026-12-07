@@ -7,6 +7,12 @@ ATAK map overlays.
 
 **15 sheets, Cape Girardeau MO → Donaldsonville LA.**
 
+![Sheet 01 loaded as a GRG in ATAK, over the modern Mississippi near East Prairie MO](docs/img/atak-sheet01.png)
+
+*Sheet 01 rendered in ATAK CIV as a GRG GroundOverlay, 2D top-down, over the
+Cairo IL / Birds Point reach. The modern channel on the imagery runs right past
+Fisk's banded palaeo-channels — which is the whole point of the map.*
+
 ## Status
 
 | | |
