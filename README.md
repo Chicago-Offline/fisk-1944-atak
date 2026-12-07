@@ -18,8 +18,9 @@ Fisk's banded palaeo-channels — which is the whole point of the map.*
 | | |
 |---|---|
 | Source sheets acquired | ✅ 15/15, Wikimedia Commons, ~9,950 × 14,300 px each (316 MB) |
-| Georeference solved | ✅ all 15 sheets (TPS via channel vector) |
-| TPS GRG KMZ GroundOverlays | ✅ **[v0.1.0 release](https://github.com/Chicago-Offline/fisk-1944-atak/releases/tag/v0.1.0)** — 15 sheets, ~8192 px wide |
+| Georeference solved | ⚠️ **sheet 01 only.** Sheets 02–15 are wrong — see Accuracy |
+| TPS GRG KMZ GroundOverlays | ❌ **[v0.1.0 WITHDRAWN](https://github.com/Chicago-Offline/fisk-1944-atak/releases/tag/v0.1.0)** — bad georeference, do not use |
+| Graticule-anchored rebuild | 🚧 in progress |
 | mbtiles z6–z15 tileset | ⬜ not started |
 
 ## Licensing
@@ -41,14 +42,40 @@ docs/          how the georeference was derived, and where it broke
 
 ## Accuracy — read this before you use it
 
-The v0.1.0 KMZs are **TPS-warped** (thin-plate spline, `gdalwarp -tps`), not the original
-axis-aligned rough product. Each sheet has 366–791 GCPs derived from an
-independently-georeferenced 1944 channel polygon
-([nbqs/Fisk_MississippiRiver_shapefiles](https://github.com/nbqs/Fisk_MississippiRiver_shapefiles),
-WGS84/UTM15N). The TPS fit absorbs polyconic convergence.
+### ⚠️ v0.1.0 is withdrawn. Sheets 02–15 are misaligned by roughly 9 km.
 
-**Expected accuracy: tens of metres.** Validated on sheet 01 by comparing the TPS output
-against the RANSAC lattice derived independently from the scan's interior graticule lines.
+Confirmed in ATAK on 2026-12-07: the sheets render as a broken staircase of rectangles
+with gaps and overlaps, offset east of the real channel.
+
+**What went wrong.** The v0.1.0 KMZs were TPS-warped (`gdalwarp -tps`) against 366–791
+GCPs per sheet, sampled from an independently-georeferenced 1944 channel polygon
+([nbqs/Fisk_MississippiRiver_shapefiles](https://github.com/nbqs/Fisk_MississippiRiver_shapefiles)).
+But the per-sheet lon/lat window those GCPs were projected through — the `SHEET_BOXES`
+table — was itself *derived from that same vector's data extent* per latitude band.
+GCP source and output frame came from one guess, so the fit converged on a
+self-consistent but geographically wrong answer. **Low TPS residuals proved nothing
+about absolute position.**
+
+Two further modelling errors, found by reading the printed collars on sheet 10
+(`91°20'`, `90°50'`, `32°50'`, `32°25'`):
+
+* Sheets span **30 arcmin** of longitude, not the 25 assumed — and those labelled
+  meridians sit *interior* to the neatline, so the true frame is wider still.
+* These are Army Map Service **polyconic** sheets (collar: `AMS 300431 / 1946`). The
+  graticule is visibly oblique. A north-up lat/lon rectangle with uniform px-per-arcmin
+  is the wrong model, and scaling sheet 01's margin fractions onto the other scans
+  compounds it.
+
+Sheet 01 is unaffected: its box was independently confirmed against a RANSAC lattice
+fitted to the scan's own interior graticule lines, and it validated to **tens of metres**.
+That figure was then shipped as a blanket claim for all 15 sheets. It was not earned.
+
+### The rebuild
+
+Anchor every sheet to its **own printed 5′ graticule** — detect intersections with the
+RANSAC lattice method that already works on sheet 01, tie them to absolute lon/lat using
+the collar labels, and warp from those. The channel vector is demoted to what it should
+always have been: an *independent check*, never the GCP source.
 
 Not for navigation. These maps show where the river *used to run*, not where it runs today.
 
