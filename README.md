@@ -1,0 +1,68 @@
+# Fisk 1944 — Mississippi River Meander Belt → ATAK
+
+Harold N. Fisk's 1944 *Geological Investigation of the Alluvial Valley of the Lower
+Mississippi River* (USACE Mississippi River Commission), **Plate 22 — "Ancient Courses,
+Mississippi River Meander Belt"** — the famous colour-banded meander maps — packaged as
+ATAK map overlays.
+
+**15 sheets, Cape Girardeau MO → Donaldsonville LA.**
+
+## Status
+
+| | |
+|---|---|
+| Source sheets acquired | ✅ 15/15, Wikimedia Commons, ~9,950 × 14,300 px each (316 MB) |
+| Georeference solved | 🟡 sheet 01 only |
+| Rough GRG (KMZ GroundOverlay) | 🟡 sheet 01 — `atak/grg/` |
+| Good product (`-tps` warp → mbtiles z6–z15) | ⬜ not started |
+
+## Licensing
+
+Fisk's plates are a **work of the U.S. Government** (USACE Mississippi River Commission,
+1944; this printing is the AMS 1945 reprint) and are therefore **public domain**.
+Sheets were taken from Wikimedia Commons.
+
+Note: the widely-shared *relief render* of these maps circulating on social media is a
+third-party derivative with no stated licence. **It is not used here.**
+
+## What's in the box
+
+```
+atak/grg/      KMZ GroundOverlays — drop in /sdcard/atak/GRG/ on the device
+tools/         georeferencing pipeline (Python + GDAL)
+docs/          how the georeference was derived, and where it broke
+```
+
+## Accuracy — read this before you use it
+
+The KMZs in `atak/grg/` are the **rough** product. A KML `<LatLonBox>` is axis-aligned
+in WGS84, but these sheets are **polyconic**: meridians converge roughly 90–104 px over
+the sheet height. An axis-aligned box cannot absorb that.
+
+**Expect ~200 m of error.** Fine for "where did the river used to run"; not fine for
+anything you would navigate on.
+
+The good product — multi-GCP `gdalwarp -tps` → mbtiles z6–z15, tens of metres — is
+planned. Those will ship in `atak/imagery/`, **not** `atak/grg/`.
+
+## Native resolution
+
+Graticule measurement on sheet 01 gives **4.54 m/px** (latitude) and **4.57 m/px**
+(longitude at φ≈37.08°) — 0.7 % agreement. That is **~z15** native. Don't build tiles
+past z15; you are only inventing pixels.
+
+## Sheet 01 georeference
+
+Graticule lattice recovered from the scan:
+
+- meridians: `x = 592.2 + k · 1618.4`, k = 0…5 → 89°30′W … 89°05′W
+- parallels: `y = 1198.0 + k · 2036.1`, k = 0…6 → 37°20′N … 36°50′N
+- max residual: 3.9 px (x), 6.6 px (y)
+
+Crop box `(592, 1198) → (8684, 13416)`, i.e. the graticule box, so adjacent sheets tile
+without a seam.
+
+## Credits
+
+Maps: Harold N. Fisk / U.S. Army Corps of Engineers, Mississippi River Commission, 1944.
+Packaging: Chicago Offline.
