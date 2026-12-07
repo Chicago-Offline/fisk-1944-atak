@@ -18,9 +18,9 @@ Fisk's banded palaeo-channels — which is the whole point of the map.*
 | | |
 |---|---|
 | Source sheets acquired | ✅ 15/15, Wikimedia Commons, ~9,950 × 14,300 px each (316 MB) |
-| Georeference solved | 🟡 sheet 01 only |
-| Rough GRG (KMZ GroundOverlay) | 🟡 sheet 01 — `atak/grg/` |
-| Good product (`-tps` warp → mbtiles z6–z15) | ⬜ not started |
+| Georeference solved | ✅ all 15 sheets (TPS via channel vector) |
+| TPS GRG KMZ GroundOverlays | ✅ **[v0.1.0 release](https://github.com/Chicago-Offline/fisk-1944-atak/releases/tag/v0.1.0)** — 15 sheets, ~8192 px wide |
+| mbtiles z6–z15 tileset | ⬜ not started |
 
 ## Licensing
 
@@ -41,15 +41,16 @@ docs/          how the georeference was derived, and where it broke
 
 ## Accuracy — read this before you use it
 
-The KMZs in `atak/grg/` are the **rough** product. A KML `<LatLonBox>` is axis-aligned
-in WGS84, but these sheets are **polyconic**: meridians converge roughly 90–104 px over
-the sheet height. An axis-aligned box cannot absorb that.
+The v0.1.0 KMZs are **TPS-warped** (thin-plate spline, `gdalwarp -tps`), not the original
+axis-aligned rough product. Each sheet has 366–791 GCPs derived from an
+independently-georeferenced 1944 channel polygon
+([nbqs/Fisk_MississippiRiver_shapefiles](https://github.com/nbqs/Fisk_MississippiRiver_shapefiles),
+WGS84/UTM15N). The TPS fit absorbs polyconic convergence.
 
-**Expect ~200 m of error.** Fine for "where did the river used to run"; not fine for
-anything you would navigate on.
+**Expected accuracy: tens of metres.** Validated on sheet 01 by comparing the TPS output
+against the RANSAC lattice derived independently from the scan's interior graticule lines.
 
-The good product — multi-GCP `gdalwarp -tps` → mbtiles z6–z15, tens of metres — is
-planned. Those will ship in `atak/imagery/`, **not** `atak/grg/`.
+Not for navigation. These maps show where the river *used to run*, not where it runs today.
 
 ## Native resolution
 
